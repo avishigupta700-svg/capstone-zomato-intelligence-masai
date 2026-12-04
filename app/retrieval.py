@@ -12,6 +12,8 @@ from src.report import read_json
 
 ENCODER = "sentence-transformers/all-MiniLM-L6-v2"
 RERANKER = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+ENCODER_REV = "1110a243fdf4706b3f48f1d95db1a4f5529b4d41"
+RERANKER_REV = "233902d25c440f23af6f7d6e94d2946bac0bee0a"
 COLLECTION = "help_center_minilm_v1"
 
 
@@ -36,12 +38,12 @@ def chunks(text, size=300):
 @lru_cache(maxsize=1)
 def encoder():
     torch.set_num_threads(1)
-    return SentenceTransformer(model_path(ENCODER), device="cpu")
+    return SentenceTransformer(model_path(ENCODER), device="cpu", revision=ENCODER_REV)
 
 
 @lru_cache(maxsize=1)
 def reranker():
-    return CrossEncoder(model_path(RERANKER), device="cpu")
+    return CrossEncoder(model_path(RERANKER), device="cpu", revision=RERANKER_REV)
 
 
 def store():
