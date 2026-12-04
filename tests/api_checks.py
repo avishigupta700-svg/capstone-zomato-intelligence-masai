@@ -1,3 +1,5 @@
+from unittest.mock import patch
+from pathlib import Path
 import joblib
 import numpy as np
 import pandas as pd
@@ -41,6 +43,14 @@ def check():
         assert safe.status_code == 200 and safe.json()["refused"]
         q = client.post("/support/ask", json={"question": "What does ZPOL-GC-04 say?"})
         assert q.status_code == 200
+        if Path("chroma_store/chroma.sqlite3").exists():
+            assert q.json()["sources"] == ["ZPOL-GC-04"] and not q.json()["refused"]
+        with patch("app.support.retrieval", side_effect=OSError("unavailable")):
+            refused = client.post(
+                "/support/ask", json={"question": "Can I use a gift card?"}
+            )
+            assert refused.status_code == 200 and refused.json()["refused"]
+            assert refused.json()["sources"] == []
         print(
             "Root, health, info and valid POSTs passed; invalid items 422; injection refused; policy response:",
             q.json(),
