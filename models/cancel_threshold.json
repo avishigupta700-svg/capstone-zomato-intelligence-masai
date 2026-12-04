@@ -1,0 +1,5 @@
+{
+  "threshold": 0.56,
+  "model": "XGBoost",
+  "features": 34
+}

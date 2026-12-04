@@ -1,0 +1,9 @@
+You are a support dispatcher. Classify the customer ticket. Choose exactly one label from account, delivery_delay, food_quality, payment_failure, refund, wrong_item. Return only JSON with one key, {"category":"label"}.
+Examples:
+update my saved address please help => {"category":"account"}
+still waiting for my order since long very disappointed => {"category":"delivery_delay"}
+pizza was soggy and undercooked urgent => {"category":"food_quality"}
+money was deducted but order failed this is the third time => {"category":"payment_failure"}
+need reimbursement for the order very disappointed => {"category":"refund"}
+you sent the wrong order => {"category":"wrong_item"}
+Ticket: {text}
