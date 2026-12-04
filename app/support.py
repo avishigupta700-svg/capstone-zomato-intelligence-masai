@@ -61,9 +61,15 @@ def answer(question, engine=None, config=None):
     if engine is None and not Path("chroma_store/chroma.sqlite3").is_file():
         decisions["similarity"] = "index unavailable"
         return response(REFUSAL, True, [])
-    engine = engine or retrieval()
-    config = config or read_json("models/support_config.json")
-    ranks, score = engine.rankings(question, config["retriever"])
+    from chromadb.errors import NotFoundError
+
+    try:
+        engine = engine or retrieval()
+        config = config or read_json("models/support_config.json")
+        ranks, score = engine.rankings(question, config["retriever"])
+    except (OSError, NotFoundError):
+        decisions["similarity"] = "retrieval assets unavailable"
+        return response(REFUSAL, True, [])
     decisions["dense_cosine"] = float(score)
     if score < config["threshold"]:
         decisions["similarity"] = "below threshold"
