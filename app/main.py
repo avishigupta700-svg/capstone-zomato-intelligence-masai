@@ -1,11 +1,17 @@
 from contextlib import asynccontextmanager
 from datetime import datetime
+from pathlib import Path
 from time import perf_counter
 from typing import Literal
 import joblib
 import pandas as pd
 from fastapi import FastAPI, Request
 from pydantic import BaseModel, ConfigDict, Field
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
+from app import workspace
+from app.policy_lookup import lookup
+from app.support_assets import semantic_available
 from app.support import answer
 from mlops.monitoring import Monitor
 from src.features import INPUTS
@@ -36,6 +42,7 @@ class Order(BaseModel):
 
 
 class Question(BaseModel):
+    model_config = ConfigDict(str_strip_whitespace=True, extra="forbid")
     question: str = Field(min_length=1, max_length=2000)
 
 
@@ -53,11 +60,21 @@ async def lifespan(app):
             "cancel": "models/cancel_pipeline.joblib",
         }.items()
     }
+    state.order_rows = workspace.order_rows(state.eta,state.cancel)
+    state.semantic_support = semantic_available()
     state.monitor = Monitor()
     yield
 
 
 app = FastAPI(title="Zomato Order Intelligence", lifespan=lifespan)
+app.include_router(workspace.router)
+WEB = Path(__file__).with_name("web")
+app.mount("/ui", StaticFiles(directory=WEB), name="workspace_assets")
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard():
+    return FileResponse(WEB / "index.html")
+
 ROUTES = {"/predict/eta": "eta", "/predict/cancel-risk": "cancel"}
 
 
@@ -88,7 +105,9 @@ async def log_predictions(request: Request, call_next):
 
 
 @app.get("/")
-def home():
+def home(request: Request):
+    if "text/html" in request.headers.get("accept",""):
+        return dashboard()
     return {"message": "Zomato Order Intelligence — fictional capstone service"}
 
 
@@ -135,4 +154,13 @@ def risk(order: Order, request: Request):
 
 @app.post("/support/ask")
 def support(body: Question):
-    return answer(body.question)
+    if not app.state.semantic_support:
+        return lookup(body.question)
+    result = answer(body.question)
+    if result["guardrails"].get("similarity") == "retrieval assets unavailable":
+        return lookup(body.question)
+    return result
+
+@app.post("/support/triage")
+def triage(body:Question):
+    return workspace.route_ticket(body.question)
