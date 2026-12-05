@@ -1,5 +1,7 @@
 # Zomato Order Intelligence
 
+Maintained by Avishi.
+
 A reproducible, CPU-based capstone on fictional food-delivery data. At checkout the API estimates delivery time and flags orders for proactive confirmation. The support endpoint retrieves fictional policies, cites its source and applies input, similarity and output checks. All model training and evaluation use the included generator supplied by the course.
 
 ## Open the complete application
