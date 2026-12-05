@@ -47,7 +47,7 @@ def check():
             assert q.json()["sources"] == ["ZPOL-GC-04"] and not q.json()["refused"]
         with patch("app.support.retrieval", side_effect=OSError("unavailable")):
             refused = client.post(
-                "/support/ask", json={"question": "Can I use a gift card?"}
+                "/support/ask", json={"question": "Can I charter a spaceship?"}
             )
             assert refused.status_code == 200 and refused.json()["refused"]
             assert refused.json()["sources"] == []

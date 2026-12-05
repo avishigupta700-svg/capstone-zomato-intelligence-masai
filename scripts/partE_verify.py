@@ -95,7 +95,7 @@ if __name__ == "__main__":
         ("Deliberately failing release gate", fail),
         (
             "Service startup",
-            f"{docker} Uvicorn listened on loopback port {port}. GET /health returned {json.dumps(health)}. The Dockerfile can be built with `docker build -t zomato-intelligence .` and run with `docker run --rm -p 8000:8000 zomato-intelligence`. A container without the rebuilt Chroma store refuses policy questions.",
+            f"{docker} Uvicorn listened on loopback port {port}. GET /health returned {json.dumps(health)}. The Dockerfile can be built with `docker build -t zomato-intelligence .` and run with `docker run --rm -p 8000:8000 zomato-intelligence`. The service uses the bundled policy lookup when semantic retrieval assets are unavailable.",
         ),
         (
             "Latency on 200 alternating prediction requests",

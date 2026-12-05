@@ -2,6 +2,53 @@
 
 A reproducible, CPU-based capstone on fictional food-delivery data. At checkout the API estimates delivery time and flags orders for proactive confirmation. The support endpoint retrieves fictional policies, cites its source and applies input, similarity and output checks. All model training and evaluation use the included generator supplied by the course.
 
+## Open the complete application
+
+The frontend and FastAPI backend run together. Extract the repository, open Terminal in the folder containing this README, and use Python 3.12. On Linux or Apple Silicon macOS, run the following commands.
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements-runtime.txt
+python -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+```
+
+Open **127.0.0.1:8000/dashboard** in your browser. Stop the service with Ctrl+C. On Windows PowerShell, use `py -3.12 -m venv .venv` and `.venv\Scripts\Activate.ps1` for the first two commands. On Intel Macs, the pinned Linux x86-64 Docker path avoids native-wheel compatibility problems. Run from the repository root so the service can find the versioned data and models.
+
+| Workspace screen | What you can do |
+|---|---|
+| Overview | Filter 2,392 held-out orders by city, month, risk and ID. Open an order to compare predictions with the recorded outcome. |
+| Delivery ETA | Edit the sample basket, route and weather and run the fitted Lasso model. |
+| Cancellation risk | Use the same order inputs to score it with XGBoost. The saved 0.56 threshold determines the contact flag. |
+| Support assistant | Ask a policy question and inspect its source, or classify a support ticket. The initial install includes an offline policy lookup. |
+| Customer intelligence | Get five unseen restaurants for a ratings-panel user and inspect segment and anomaly results. |
+| Evaluation & safety | Read the seven measured reports and inspect successful API calls from this browser session. |
+
+The web UI calls relative paths on its own server. Opening an HTML file directly from Finder cannot start the backend. `GET /health` checks service startup, `/docs` provides the Python API console, and `/openapi.json` contains its schema.
+
+## Deploy from GitHub, step by step
+
+1. Extract the entire ZIP, including the hidden Git directory. Open a terminal in the extracted `zomato-intelligence` folder. Run `git status` and `git log --oneline` to confirm that the project history is present.
+2. In GitHub, create an empty repository named `zomato-intelligence`. Leave the README, license and gitignore options unchecked. Choose the visibility required by your course.
+3. Copy the new repository's HTTPS URL. In the extracted project, replace the example URL below with yours and run both commands.
+
+   ```bash
+   git remote add origin https://github.com/YOUR-USERNAME/zomato-intelligence.git
+   git push -u origin main
+   ```
+
+4. In Render, choose **New → Web Service**, connect your GitHub repository and select the **main** branch. Choose the **Python 3** runtime. The web service will serve both the dashboard and the FastAPI endpoints. GitHub Pages provides static hosting.
+5. Set the build command to `python -m pip install -r requirements-runtime.txt` and the start command to `python -m uvicorn app.main:app --host 0.0.0.0 --port $PORT`. In the service environment set `PYTHON_VERSION` to `3.12.12`, `OPENBLAS_NUM_THREADS` to `1` and `OMP_NUM_THREADS` to `1`. Set the health check path to `/health`, leave the root directory blank and deploy.
+6. Open the service URL followed by `/dashboard`. Choose **Delivery ETA → Run prediction**. The bundled example should return **67.8 min**. The same order in **Cancellation risk** should return **27.1%**. Open `/docs` to inspect and try the Python API. Subsequent deploys can use the same repository and branch.
+
+Provider instructions: [Push an existing repository](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) · [Deploy FastAPI on Render](https://render.com/docs/deploy-fastapi).
+
+## Private web deployment
+
+The portable Worker backend scores new orders using the fitted coefficients, training preprocessors, restaurant lookup and XGBoost trees exported from the Python pipelines. The Worker uses deterministic policy lookup and rule-based triage. Its reports and order explorer use the versioned test-set snapshot. Restaurant recommendations use training-derived similarities refitted on the complete ratings panel. No customer accounts or write access are required for this read-only capstone demo.
+
+Rebuild the self-contained deployment module with `PYTHONPATH=. python deployment/build_worker.py build/index.mjs`. The exporter requires the full environment. For regression checks use `PYTHONPATH=. python tests/workspace_checks.py` and `PYTHONPATH=. python tests/worker_parity.py`. The latter requires Node.js and compares 2,393 model inputs including unseen restaurants and missing values.
+
 ## Results from the assessment data
 
 | Task | Held-out result |
@@ -82,7 +129,7 @@ docker build -t zomato-intelligence .
 docker run --rm -p 8000:8000 zomato-intelligence
 ```
 
-The image serves the checked-in predictive models. Build the index inside the container or provide the persisted index and matching local model cache to enable policy retrieval. Without an index, support returns the documented refusal. The reference verification log records the local Uvicorn alternative because Docker was unavailable.
+The image serves the checked-in predictive models. Build the index inside the container or provide the persisted index and matching local model cache to enable semantic policy retrieval. Without a usable semantic index and locally cached model weights, support uses the bundled policy lookup. Ambiguous or unsupported requests receive a refusal. Restart the service after installing the semantic index and local weights. The reference verification log records the local Uvicorn alternative because Docker was unavailable.
 
 ## Project map
 
