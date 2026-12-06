@@ -133,3 +133,8 @@ a:hover{color:var(--red-700)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 #contact-threshold { display: block; width: 100%; padding-inline: 0; accent-color: var(--red); }
+.card:has(#contact-threshold) .wide { overflow-x: auto; margin-top: 16px; }
+.card:has(#contact-threshold) table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.card:has(#contact-threshold) :is(th,td) { padding: 10px; text-align: right; border-bottom: 1px solid var(--line); }
+.card:has(#contact-threshold) th:first-child { text-align: left; }
+.card:has(#contact-threshold) thead { background: var(--red-50); }
