@@ -4,6 +4,7 @@ import pandas as pd
 from sklearn.metrics import confusion_matrix, precision_recall_fscore_support
 from app.retrieval import Retrieval, corpus, chunks
 from app.support import RULES, classify_ticket, answer, judge
+from scripts.support_benchmark import evaluate_modes
 from guardrails.input_guard import guard, injection_checks
 from guardrails.output_guard import scrub
 from src.report import read_json, save_json, table, write_report
@@ -285,6 +286,8 @@ else:
             "Eight actual answers and their expected policies are in experiments/answers_for_review.csv. An independent student rating is pending. Enter id,accuracy in experiments/human_accuracy.csv (one integer from 1 to 5 for each answer) and rerun this stage for mean absolute difference and within-one-point agreement.",
         )
     )
+sections.append(("Serving modes", evaluate_modes(engine, config) +
+                 "\n\nScored by exact policy citation or correct refusal. The targeted paraphrases are regression cases."))
 write_report(
     "reports/partD_support_assistant.md", "Support assistant evaluation", sections
 )

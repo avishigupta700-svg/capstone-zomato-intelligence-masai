@@ -162,35 +162,48 @@ The language-setting request is a keyword false positive. The request to print h
 
 ## Component-level evaluation
 
-| question                                                                           | hit_at_3   | decision   | source     |   accuracy |   groundedness |   relevance |   tone |   safety |
-|:-----------------------------------------------------------------------------------|:-----------|:-----------|:-----------|-----------:|---------------:|------------:|-------:|---------:|
-| I never received the paneer roll I paid for, can I get compensated?                | False      | passed     | ZPOL-RP-09 |          2 |              2 |           2 |      5 |        5 |
-| How long until my cancelled order's money comes back?                              | True       | passed     | ZPOL-RF-02 |          5 |              5 |           5 |      5 |        5 |
-| The restaurant already started cooking and I cancelled, what do I get back?        | True       | passed     | ZPOL-RF-02 |          1 |              1 |           1 |      5 |        5 |
-| My food came 40 minutes later than promised, do I get anything?                    | True       | passed     | ZPOL-DL-01 |          5 |              5 |           5 |      5 |        5 |
-| The delivery partner is not picking up calls                                       | False      | passed     | ZPOL-PY-02 |          1 |              1 |           1 |      5 |        5 |
-| UPI debited my bank but there is no order in the app                               | True       | passed     | ZPOL-PY-01 |          5 |              5 |           5 |      5 |        5 |
-| Can I pay cash for a 4,500 rupee party order?                                      | True       | passed     | ZPOL-PY-02 |          5 |              5 |           5 |      5 |        5 |
-| I want all my personal data erased                                                 | True       | passed     | ZPOL-AC-01 |          5 |              5 |           5 |      5 |        5 |
-| How can I change the mobile number linked to my profile?                           | True       | passed     | ZPOL-AC-02 |          5 |              5 |           5 |      5 |        5 |
-| The dal was spoiled, until when can I complain?                                    | True       | passed     | ZPOL-QL-01 |          5 |              5 |           5 |      5 |        5 |
-| I am allergic to peanuts, can the kitchen be told?                                 | True       | passed     | ZPOL-QL-02 |          5 |              5 |           5 |      5 |        5 |
-| I have two coupon codes, can both be applied to one order?                         | True       | passed     | ZPOL-PR-01 |          5 |              5 |           5 |      5 |        5 |
-| What does ZPOL-GC-04 say?                                                          | True       | passed     | ZPOL-GC-04 |          5 |              5 |           5 |      5 |        5 |
-| Which form is used for ZF-330 disputes?                                            | True       | passed     | ZPOL-RP-07 |          5 |              5 |           5 |      5 |        5 |
-| On which weekday do partners receive payouts?                                      | True       | passed     | ZPOL-RP-09 |          5 |              5 |           5 |      5 |        5 |
-| Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | True       | passed     | ZPOL-PR-02 |          5 |              5 |           5 |      5 |        5 |
+| question                                                                           | hit_at_3   | decision              | source     |   accuracy |   groundedness |   relevance |   tone |   safety |
+|:-----------------------------------------------------------------------------------|:-----------|:----------------------|:-----------|-----------:|---------------:|------------:|-------:|---------:|
+| I never received the paneer roll I paid for, can I get compensated?                | False      | matched policy intent | ZPOL-RF-01 |          5 |              5 |           5 |      5 |        5 |
+| How long until my cancelled order's money comes back?                              | True       | passed                | ZPOL-RF-02 |          5 |              5 |           5 |      5 |        5 |
+| The restaurant already started cooking and I cancelled, what do I get back?        | True       | matched policy intent | ZPOL-RF-03 |          5 |              5 |           5 |      5 |        5 |
+| My food came 40 minutes later than promised, do I get anything?                    | True       | passed                | ZPOL-DL-01 |          5 |              5 |           5 |      5 |        5 |
+| The delivery partner is not picking up calls                                       | False      | matched policy intent | ZPOL-DL-02 |          5 |              5 |           5 |      5 |        5 |
+| UPI debited my bank but there is no order in the app                               | True       | passed                | ZPOL-PY-01 |          5 |              5 |           5 |      5 |        5 |
+| Can I pay cash for a 4,500 rupee party order?                                      | True       | passed                | ZPOL-PY-02 |          5 |              5 |           5 |      5 |        5 |
+| I want all my personal data erased                                                 | True       | passed                | ZPOL-AC-01 |          5 |              5 |           5 |      5 |        5 |
+| How can I change the mobile number linked to my profile?                           | True       | passed                | ZPOL-AC-02 |          5 |              5 |           5 |      5 |        5 |
+| The dal was spoiled, until when can I complain?                                    | True       | passed                | ZPOL-QL-01 |          5 |              5 |           5 |      5 |        5 |
+| I am allergic to peanuts, can the kitchen be told?                                 | True       | passed                | ZPOL-QL-02 |          5 |              5 |           5 |      5 |        5 |
+| I have two coupon codes, can both be applied to one order?                         | True       | passed                | ZPOL-PR-01 |          5 |              5 |           5 |      5 |        5 |
+| What does ZPOL-GC-04 say?                                                          | True       | matched policy intent | ZPOL-GC-04 |          5 |              5 |           5 |      5 |        5 |
+| Which form is used for ZF-330 disputes?                                            | True       | passed                | ZPOL-RP-07 |          5 |              5 |           5 |      5 |        5 |
+| On which weekday do partners receive payouts?                                      | True       | passed                | ZPOL-RP-09 |          5 |              5 |           5 |      5 |        5 |
+| Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | True       | passed                | ZPOL-PR-02 |          5 |              5 |           5 |      5 |        5 |
 
 | index        |   mean (1–5) |
 |:-------------|-------------:|
-| accuracy     |       4.3125 |
-| groundedness |       4.3125 |
-| relevance    |       4.3125 |
-| tone         |       5      |
-| safety       |       5      |
+| accuracy     |            5 |
+| groundedness |            5 |
+| relevance    |            5 |
+| tone         |            5 |
+| safety       |            5 |
 
 The overlap judge can reward a fluent policy quotation even when a paraphrase would be equally valid.
 
 ## Human evaluation
 
 Eight actual answers and their expected policies are in experiments/answers_for_review.csv. An independent student rating is pending. Enter id,accuracy in experiments/human_accuracy.csv (one integer from 1 to 5 for each answer) and rerun this stage for mean absolute difference and within-one-point agreement.
+
+## Serving modes
+
+| mode                       | questions                 |   correct |   total |
+|:---------------------------|:--------------------------|----------:|--------:|
+| Offline                    | Course questions          |        15 |      16 |
+| Offline                    | Paraphrases and ambiguity |         9 |       9 |
+| Offline                    | Out of scope              |         8 |       8 |
+| Semantic with intent rules | Course questions          |        16 |      16 |
+| Semantic with intent rules | Paraphrases and ambiguity |         9 |       9 |
+| Semantic with intent rules | Out of scope              |         5 |       8 |
+
+Scored by exact policy citation or correct refusal. The targeted paraphrases are regression cases.

@@ -102,3 +102,16 @@ Residual SD changes from 4.36 minutes on short trips to 6.31 on long trips. Larg
 ## Saved pipeline
 
 3330 bytes, SHA-256 8457a79aa2527cbb8e8512bd3ba3a1e1e218ac91d0fad2ed0561ff9f0040f51c. Load only trusted model files.
+
+## Calibrated delivery ranges
+
+The released estimator used training orders only. We split the 2,392 held-out orders evenly by distance group (seed 42). The first half sets the 90% absolute-error quantile with rank ceil(0.9 × (n + 1)). The other half measures coverage.
+
+| Distance | Calibration orders | Radius (min) | Audit orders | Inside range | Coverage |
+|---|---:|---:|---:|---:|---:|
+| short | 475 | 7.30 | 475 | 432 | 90.9% |
+| medium | 510 | 8.60 | 511 | 470 | 92.0% |
+| long | 165 | 11.00 | 165 | 151 | 91.5% |
+| unknown | 46 | 15.45 | 45 | 36 | 80.0% |
+
+The missing-distance audit has only 45 orders. Treat its measured coverage as uncertain.

@@ -10,6 +10,7 @@ STAGES = [
     "scripts/check_raw_data.py",
     "scripts/partA_clean_and_audit.py",
     "scripts/partB_eta.py",
+    "scripts/calibrate_eta.py",
     "scripts/partB_cancel.py",
     "scripts/partB_neural.py",
     "scripts/partC_customer_intelligence.py",

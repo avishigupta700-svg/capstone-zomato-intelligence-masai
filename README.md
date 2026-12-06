@@ -20,8 +20,8 @@ Open **127.0.0.1:8000/dashboard** in your browser. Stop the service with Ctrl+C.
 | Workspace screen | What you can do |
 |---|---|
 | Overview | Filter 2,392 held-out orders by city, month, risk and ID. Open an order to compare predictions with the recorded outcome. |
-| Delivery ETA | Edit the sample basket, route and weather and run the fitted Lasso model. |
-| Cancellation risk | Use the same order inputs to score it with XGBoost. The saved 0.56 threshold determines the contact flag. |
+| Delivery ETA | Run the fitted Lasso model and see a distance-specific delivery range with a 90% coverage target. |
+| Cancellation risk | Use the same order inputs to score it with XGBoost. The saved 0.56 threshold determines the contact flag. Move the simulator slider to compare the workload and cost of other thresholds on 2,392 held-out orders. |
 | Support assistant | Ask a policy question and inspect its source, or classify a support ticket. The initial install includes an offline policy lookup. |
 | Customer intelligence | Get five unseen restaurants for a ratings-panel user and inspect segment and anomaly results. |
 | Evaluation & safety | Read the seven measured reports and inspect successful API calls from this browser session. |
@@ -44,6 +44,16 @@ The web UI calls relative paths on its own server. Opening an HTML file directly
 6. Open the service URL followed by `/dashboard`. Choose **Delivery ETA → Run prediction**. The bundled example should return **67.8 min**. The same order in **Cancellation risk** should return **27.1%**. Open `/docs` to inspect and try the Python API. Subsequent deploys can use the same repository and branch.
 
 Provider instructions: [Push an existing repository](https://docs.github.com/en/migrations/importing-source-code/using-the-command-line-to-import-source-code/adding-locally-hosted-code-to-github) · [Deploy FastAPI on Render](https://render.com/docs/deploy-fastapi).
+
+## Dashboard checks and interpretation
+
+**Cancellation scenarios.** The range control runs from 0% to 100%. The scenario table compares each choice with the deployed 56% rule, using ₹15 per false alarm and ₹120 per missed cancellation. Costs are modelled on labelled orders. The comparison measures neither real contact costs nor cancellations prevented.
+
+**ETA ranges.** Run `PYTHONPATH=. python scripts/calibrate_eta.py` after rebuilding the ETA model. Calibration uses 1,196 orders held apart from training and the coverage audit uses the other 1,196 held-out orders. Overall, 1,089 audit deliveries fell inside the range (91.1%). For missing distances it was 36 of 45 (80%). Band-level results appear in the ETA report.
+
+**Support.** The support evaluation now scores final answers separately for offline and semantic serving. The semantic route uses explicit policy IDs and supported order intents before vector search. The support report includes nine targeted regression cases and eight out-of-scope questions. Your eight independent ratings can be entered using the instructions below.
+
+**Continuous integration.** The Dashboard checks workflow runs the API checks, dashboard checks, Python/Worker parity tests and a real Chromium interaction on pull requests and pushes to main. The served dashboard files are in `app/web/`.
 
 ## Private web deployment
 

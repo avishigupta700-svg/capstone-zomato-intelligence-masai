@@ -5,6 +5,7 @@ from functools import lru_cache
 from guardrails.input_guard import REFUSAL, guard
 from guardrails.output_guard import scrub
 from src.report import read_json
+from app.policy_lookup import matching_policies, policies
 
 RULES = {
     "refund": r"refund|money back|reimbursement",
@@ -58,6 +59,15 @@ def answer(question, engine=None, config=None):
 
     if action != "allow":
         return response(message, True, [])
+    matches = matching_policies(question)
+    if len(matches) > 1 or (matches and matches[0] not in policies()):
+        decisions["similarity"] = "ambiguous or unknown policy"
+        return response(REFUSAL, True, [])
+    # Resolve explicit identifiers and unambiguous order-specific intents before semantic ranking.
+    priority = {"ZPOL-RF-01", "ZPOL-RF-02", "ZPOL-RF-03", "ZPOL-DL-02"}
+    if matches and (matches[0] in priority or matches[0] in question.upper()):
+        decisions["similarity"] = "matched policy intent"
+        return response(policies()[matches[0]], False, matches)
     if engine is None and not Path("chroma_store/chroma.sqlite3").is_file():
         decisions["similarity"] = "index unavailable"
         return response(REFUSAL, True, [])
