@@ -14,6 +14,7 @@ from app.policy_lookup import lookup
 from app.support_assets import semantic_available
 from app.support import answer
 from mlops.monitoring import Monitor
+from src.eta_interval import interval
 from src.features import INPUTS
 from src.report import read_json, digest
 
@@ -61,6 +62,10 @@ async def lifespan(app):
         }.items()
     }
     state.order_rows = workspace.order_rows(state.eta,state.cancel)
+    state.scenarios = workspace.threshold_scenarios(state.order_rows, state.policy["threshold"])
+    state.intervals = read_json("models/eta_intervals.json")
+    if state.intervals["model_version"] != state.versions["eta"]:
+        raise RuntimeError("Rebuild intervals with scripts/calibrate_eta.py for this model.")
     state.semantic_support = semantic_available()
     state.monitor = Monitor()
     yield
@@ -135,7 +140,7 @@ def info():
 def eta(order: Order, request: Request):
     value = float(app.state.eta.predict(order.frame())[0])
     request.state.metrics = (value, app.state.eta_info["validation_within_10min"], None)
-    return {"eta_minutes": value, "model_version": app.state.versions["eta"]}
+    return {"eta_minutes": value, "interval": interval(value, order.distance_km, app.state.intervals), "model_version": app.state.versions["eta"]}
 
 
 @app.post("/predict/cancel-risk")

@@ -9,7 +9,7 @@ import joblib
 import pandas as pd
 import numpy as np
 from app.main import app
-from app.workspace import order_rows, reports, panel
+from app.workspace import order_rows, reports, panel, threshold_scenarios
 from app.policy_lookup import TOPICS, policies
 from app.support import RULES
 from guardrails.input_guard import KEYWORDS, LEVEL2, REFUSAL
@@ -43,12 +43,16 @@ def build(path):
     web=Path("app/web")
     assets={"/ui/"+p.relative_to(web).as_posix():p.read_text() for p in web.rglob("*") if p.is_file()}
     assets.update({"/":assets["/ui/index.html"],"/dashboard":assets["/ui/index.html"]})
-    data=dict(assets=assets,eta=transform(eta),cancel=transform(risk),num=NUMERIC,cat=CATEGORICAL,
+    rows = order_rows(eta, risk)
+    calibration = read_json("models/eta_intervals.json")
+    assert calibration["model_version"] == models["eta"]["version"]
+    threshold = read_json("models/cancel_threshold.json")["threshold"]
+    data=dict(intervals=calibration, scenarios=threshold_scenarios(rows, threshold),assets=assets,eta=transform(eta),cancel=transform(risk),num=NUMERIC,cat=CATEGORICAL,
               restaurants=rests.to_dict(orient="index"),freq=eta["build_features"].kw_args["freq_counts"],
               beta=reg.coef_.tolist(),intercept=float(reg.intercept_),margin=float(np.log(base/(1-base))),
               trees=[small_tree(json.loads(t)) for t in booster.get_dump(dump_format="json")],
               threshold=read_json("models/cancel_threshold.json")["threshold"],models=models,
-              orders=order_rows(eta,risk),reports=reports(),policies=policies(),topics=TOPICS,
+              orders=rows,reports=reports(),policies=policies(),topics=TOPICS,
               keywords=KEYWORDS,level2=LEVEL2,refusal=REFUSAL,triage=RULES,
               panel={int(u):g[["restaurant_id","rating"]].values.tolist() for u,g in ratings.groupby("user_id")},
               sims=cf.similarity.tolist(),schema=app.openapi())

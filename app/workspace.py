@@ -43,3 +43,25 @@ def recommendations(user_id:int):
 def route_ticket(text):
     label=classify_ticket(text,Path("prompts/triage_zero_shot.txt").read_text())
     return {"category":"needs_review" if label=="INVALID" else label}
+
+
+def threshold_scenarios(rows, deployed):
+    # order_rows columns end with the cancellation score and observed outcome.
+    scores = pd.DataFrame([(row[-2], row[-1]) for row in rows], columns=["score", "cancelled"])
+    cancelled = scores.cancelled.astype(bool)
+    false_alarm_cost, missed_cost = 15, 120
+    scenarios = []
+    for percent in range(101):
+        flagged = scores.score >= percent / 100
+        false_alarms = int((flagged & ~cancelled).sum())
+        missed = int((~flagged & cancelled).sum())
+        cost = false_alarm_cost * false_alarms + missed_cost * missed
+        scenarios.append({"percent": percent, "flagged": int(flagged.sum()), "false_alarms": false_alarms,
+                          "missed": missed, "cost_per_1000": round(cost * 1000 / len(rows))})
+    return {"orders": len(rows), "deployed": round(deployed * 100), "false_alarm_cost": false_alarm_cost,
+            "missed_cost": missed_cost, "scenarios": scenarios}
+
+
+@router.get("/api/cancellation-scenarios")
+def cancellation_scenarios(request: Request):
+    return request.app.state.scenarios

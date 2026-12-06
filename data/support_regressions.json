@@ -1,0 +1,11 @@
+[
+  {"question":"My dessert was missing from the bag. How do I report it?","expected_doc_id":"ZPOL-RF-01"},
+  {"question":"They left out my drink. Can I claim a refund?","expected_doc_id":"ZPOL-RF-01"},
+  {"question":"I cancelled before they accepted the order. How long does the refund take?","expected_doc_id":"ZPOL-RF-02"},
+  {"question":"I cancelled midway through cooking. What refund applies?","expected_doc_id":"ZPOL-RF-03"},
+  {"question":"Can I cancel after preparation has begun and get everything back?","expected_doc_id":"ZPOL-RF-03"},
+  {"question":"My courier is not answering. What can support do?","expected_doc_id":"ZPOL-DL-02"},
+  {"question":"I can't reach my driver. When can I get another one?","expected_doc_id":"ZPOL-DL-02"},
+  {"question":"The restaurant forgot my side and my courier is not answering. Which policy applies?","expected_doc_id":null},
+  {"question":"Can you insure a bicycle against theft?","expected_doc_id":null}
+]

@@ -23,7 +23,14 @@ function vector(p,kind){
 }
 export function predict(p,kind){
   const v=vector(p,kind),model_version=DATA.models[kind].version;
-  if(kind==="eta")return {eta_minutes:DATA.beta.reduce((sum,b,i)=>sum+b*v[i],DATA.intercept),model_version};
+  if (kind === "eta") {
+    const eta_minutes = DATA.beta.reduce((sum, b, i) => sum + b * v[i], DATA.intercept);
+    const distance_group = p.distance_km == null ? "unknown" : p.distance_km <= 3 ? "short" : p.distance_km <= 7 ? "medium" : "long";
+    const radius = DATA.intervals.bands[distance_group].radius;
+    const interval = {lower: Math.max(0, eta_minutes - radius), upper: eta_minutes + radius,
+      target_coverage: DATA.intervals.target_coverage, distance_group};
+    return {eta_minutes, interval, model_version};
+  }
   const x=v.map(Math.fround);let margin=Math.fround(DATA.margin);
   for(let t of DATA.trees){while(Array.isArray(t))t=x[t[0]]<t[1]?t[2]:t[3];margin=Math.fround(margin+Math.fround(t))}
   const cancel_probability=1/(1+Math.exp(-margin));return {cancel_probability,flag:cancel_probability>=DATA.threshold,threshold:DATA.threshold,model_version};
@@ -49,6 +56,7 @@ export default {async fetch(request){
   const path=new URL(request.url).pathname;
   if(request.method==="GET"){
     if(Object.hasOwn(DATA.assets,path)){const type=path.endsWith(".js")?"text/javascript":path.endsWith(".css")?"text/css":"text/html";return new Response(DATA.assets[path],{headers:{"content-type":type+"; charset=utf-8","x-content-type-options":"nosniff"}})}
+    if(path==="/api/cancellation-scenarios")return json(DATA.scenarios);
     if(path==="/health")return json({status:"ok"});if(path==="/info")return json(DATA.models);if(path==="/api/orders")return json(DATA.orders);if(path==="/api/reports")return json(DATA.reports);
     if(path==="/openapi.json"||path==="/docs")return json(DATA.schema);
     if(/^\/api\/recommendations\/\d+$/.test(path))return recommend(Number(path.split("/").pop()));

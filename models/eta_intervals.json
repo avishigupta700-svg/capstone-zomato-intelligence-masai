@@ -1,0 +1,30 @@
+{
+  "model_version": "8457a79aa252",
+  "target_coverage": 0.9,
+  "bands": {
+    "short": {
+      "radius": 7.30051617845718,
+      "calibration_n": 475,
+      "audit_n": 475,
+      "covered": 432
+    },
+    "medium": {
+      "radius": 8.604371317984246,
+      "calibration_n": 510,
+      "audit_n": 511,
+      "covered": 470
+    },
+    "long": {
+      "radius": 10.998231325803829,
+      "calibration_n": 165,
+      "audit_n": 165,
+      "covered": 151
+    },
+    "unknown": {
+      "radius": 15.447386810409988,
+      "calibration_n": 46,
+      "audit_n": 45,
+      "covered": 36
+    }
+  }
+}

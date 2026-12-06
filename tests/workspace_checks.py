@@ -34,3 +34,33 @@ with TestClient(app) as client:
     assert lookup("What is the tallest mountain?")["refused"]
     assert lookup("What about ZPOL-GC-04 and ZPOL-RF-02?")["refused"]
 print("Dashboard, explorer, live prediction parity, seven reports, recommendations, validation, triage and support passed.")
+
+from app.support import answer
+from src.eta_interval import distance_group
+from src.report import read_json
+
+with TestClient(app) as client:
+    data = client.get("/api/cancellation-scenarios").json()
+    assert data["deployed"] == 56 and data["orders"] == 2392
+    cases = data["scenarios"]
+    assert [row["percent"] for row in cases] == list(range(101))
+    assert cases[0]["flagged"] == data["orders"] and cases[-1]["flagged"] == 0
+    assert cases[50] == dict(percent=50, flagged=636, false_alarms=523, missed=44, cost_per_1000=5487)
+    assert cases[56] == dict(percent=56, flagged=472, false_alarms=369, missed=54, cost_per_1000=5023)
+    sample = df[INPUTS].dropna().iloc[0].to_dict()
+    for distance in [None, 3, 3.01, 7, 7.01]:
+        prediction = client.post("/predict/eta", json=sample | {"distance_km": distance}).json()
+        band = prediction["interval"]
+        assert band["distance_group"] == distance_group(distance)
+        assert band["lower"] <= prediction["eta_minutes"] <= band["upper"]
+        assert band["target_coverage"] == 0.90
+
+for case in read_json("data/support_regressions.json"):
+    expected = case["expected_doc_id"]
+    result = lookup(case["question"])
+    assert result["sources"] == ([expected] if expected else []), case
+    if expected or "Which policy applies" in case["question"]:
+        # These cases should resolve before a vector search in semantic mode.
+        result = answer(case["question"], engine=object())
+        assert result["sources"] == ([expected] if expected else []), case
+print("Simulator reference costs, range boundaries and support regression checks passed.")
