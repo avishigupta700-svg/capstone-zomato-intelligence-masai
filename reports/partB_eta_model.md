@@ -105,13 +105,13 @@ Residual SD changes from 4.36 minutes on short trips to 6.31 on long trips. Larg
 
 ## Calibrated delivery ranges
 
-The released estimator used training orders only. We split the 2,392 held-out orders evenly by distance group (seed 42). The first half sets the 90% absolute-error quantile with rank ceil(0.9 × (n + 1)). The other half measures coverage.
+Five shuffled folds (seed 42) give one out-of-fold absolute error for each of the 9,568 training orders. Each fold fits its own restaurant counts and preprocessing. Within each distance group the radius is the error at rank ceil(0.90 × (n + 1)). The saved point model predicts the test orders for the coverage audit.
 
-| Distance | Calibration orders | Radius (min) | Audit orders | Inside range | Coverage |
+| Distance | Calibration orders | Radius (min) | Test orders | Inside range | Coverage |
 |---|---:|---:|---:|---:|---:|
-| short | 475 | 7.30 | 475 | 432 | 90.9% |
-| medium | 510 | 8.60 | 511 | 470 | 92.0% |
-| long | 165 | 11.00 | 165 | 151 | 91.5% |
-| unknown | 46 | 15.45 | 45 | 36 | 80.0% |
+| short | 3732 | 7.48 | 950 | 866 | 91.2% |
+| medium | 4108 | 8.36 | 1021 | 912 | 89.3% |
+| long | 1340 | 9.61 | 330 | 285 | 86.4% |
+| unknown | 388 | 17.80 | 91 | 80 | 87.9% |
 
-The missing-distance audit has only 45 orders. Treat its measured coverage as uncertain.
+Overall coverage was 2,143 of 2,392 test orders (89.6%).

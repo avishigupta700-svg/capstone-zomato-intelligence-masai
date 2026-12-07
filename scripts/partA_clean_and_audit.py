@@ -63,8 +63,8 @@ cm = joined.city.to_numpy()[:, None] == np.array(cities)
 wm = joined.weather.to_numpy()[:, None] == np.array(weather)
 late_np = (y > 60) @ cm.astype(float) / cm.sum(0) * 100
 means = (cm.T @ (y[:, None] * wm)) / (cm.astype(int).T @ wm.astype(int))
-assert np.allclose(means, groups.mean_eta.unstack().values, atol=1e-6) and np.allclose(
-    late_np, late
+assert np.allclose(means, groups.mean_eta.unstack().values, rtol=0, atol=1e-6) and np.allclose(
+    late_np, late, rtol=0, atol=1e-6
 )
 skew = pd.DataFrame(
     {
@@ -89,22 +89,23 @@ corr = (
     .delivery_time_min.drop("delivery_time_min")
 )
 corr = corr.loc[corr.abs().nlargest(3).index]
-u = raw.drop_duplicates()
+raw_train = raw.loc[raw.order_id.isin(train.order_id)].drop_duplicates()
+assert raw_train.order_id.is_unique and set(raw_train.order_id) == set(train.order_id)
 inconsistent = (
-    (~u.city.isin(CITIES))
-    | u.order_ts.str.contains("/")
-    | u.order_value_inr.astype(str).str.contains("INR")
+    (~raw_train.city.isin(CITIES))
+    | raw_train.order_ts.str.contains("/")
+    | raw_train.order_value_inr.astype(str).str.contains("INR")
 )
 quality = pd.DataFrame(
     [
         [
             "Accuracy",
-            int((u["items"].eq(0) | u.distance_km.lt(0)).sum()),
+            int((raw_train["items"].eq(0) | raw_train.distance_km.lt(0)).sum()),
             "Remove impossible orders",
         ],
         [
             "Completeness",
-            int((u[MISSING].isna().any(axis=1) | u.weather.eq("NA")).sum()),
+            int((raw_train[MISSING].isna().any(axis=1) | raw_train.weather.eq("NA")).sum()),
             "Decode weather then impute from training",
         ],
         [
@@ -114,7 +115,7 @@ quality = pd.DataFrame(
         ],
         [
             "Timeliness",
-            int((~df.order_ts.between("2026-01-01", "2026-04-30 23:59")).sum()),
+            int((~train.order_ts.between("2026-01-01", "2026-04-30 23:59")).sum()),
             "Validate the reporting window",
         ],
     ],
@@ -188,7 +189,10 @@ sections = [
         table(log)
         + f"\n\nTraining flags {train.is_value_outlier.sum()}, test flags {test.is_value_outlier.sum()}. Fences, medians and weather mode are learned on training rows. Extreme baskets are preserved.",
     ),
-    ("Training data quality", table(quality)),
+    ("Training data quality",
+     f"Counts use the original fields of the {len(raw_train):,} distinct orders assigned to training. "
+     "The cleaning log above includes impossible orders removed before splitting."
+     + "\n\n" + table(quality)),
     ("City and weather", table(groups.reset_index())),
     (
         "Deliveries over 60 minutes (%)",
@@ -222,6 +226,7 @@ sections = [
     ),
 ]
 write_report("reports/partA_data_audit.md", "Order data audit", sections)
+print(f"Maximum absolute NumPy–pandas differences: late percentage {np.max(np.abs(late_np - late)):.3g}, mean ETA {np.max(np.abs(means - groups.mean_eta.unstack().values)):.3g}")
 print(
     f"{len(df)} clean orders; train {len(train)}, test {len(test)}; join and NumPy assertions passed"
 )

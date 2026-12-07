@@ -63,21 +63,21 @@ def answer(question, engine=None, config=None):
     if len(matches) > 1 or (matches and matches[0] not in policies()):
         decisions["similarity"] = "ambiguous or unknown policy"
         return response(REFUSAL, True, [])
-    # Resolve explicit identifiers and unambiguous order-specific intents before semantic ranking.
-    priority = {"ZPOL-RF-01", "ZPOL-RF-02", "ZPOL-RF-03", "ZPOL-DL-02"}
-    if matches and (matches[0] in priority or matches[0] in question.upper()):
-        decisions["similarity"] = "matched policy intent"
-        return response(policies()[matches[0]], False, matches)
     if engine is None and not Path("chroma_store/chroma.sqlite3").is_file():
         decisions["similarity"] = "index unavailable"
         return response(REFUSAL, True, [])
-    from chromadb.errors import NotFoundError
+    if engine is None:
+        from chromadb.errors import NotFoundError
 
+        try:
+            engine = retrieval()
+        except (OSError, NotFoundError):
+            decisions["similarity"] = "retrieval assets unavailable"
+            return response(REFUSAL, True, [])
     try:
-        engine = engine or retrieval()
         config = config or read_json("models/support_config.json")
         ranks, score = engine.rankings(question, config["retriever"])
-    except (OSError, NotFoundError):
+    except OSError:
         decisions["similarity"] = "retrieval assets unavailable"
         return response(REFUSAL, True, [])
     decisions["dense_cosine"] = float(score)
@@ -90,6 +90,10 @@ def answer(question, engine=None, config=None):
         return response(REFUSAL, True, [])
     doc = docs[0]
     decisions["similarity"] = "passed"
+    priority = {"ZPOL-RF-01", "ZPOL-RF-02", "ZPOL-RF-03", "ZPOL-DL-02"}
+    if matches and (matches[0] in priority or matches[0] in question.upper()):
+        doc = matches[0]
+        decisions["selection"] = "matched policy intent"
     prompt = (
         Path("prompts/rag_answer.txt")
         .read_text()

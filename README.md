@@ -49,9 +49,9 @@ Provider instructions: [Push an existing repository](https://docs.github.com/en/
 
 **Cancellation scenarios.** The range control runs from 0% to 100%. The scenario table compares each choice with the deployed 56% rule, using ₹15 per false alarm and ₹120 per missed cancellation. Costs are modelled on labelled orders. The comparison measures neither real contact costs nor cancellations prevented.
 
-**ETA ranges.** Run `PYTHONPATH=. python scripts/calibrate_eta.py` after rebuilding the ETA model. Calibration uses 1,196 orders held apart from training and the coverage audit uses the other 1,196 held-out orders. Overall, 1,089 audit deliveries fell inside the range (91.1%). For missing distances it was 36 of 45 (80%). Band-level results appear in the ETA report.
+**ETA ranges.** Run `PYTHONPATH=. python scripts/calibrate_eta.py` after rebuilding the ETA model. Calibration uses five-fold out-of-fold predictions on 9,568 training orders. The ranges covered 2,143 of 2,392 test deliveries (89.6%) and 80 of 91 deliveries with missing distances (87.9%). Band-level results appear in the ETA report.
 
-**Support.** The support evaluation now scores final answers separately for offline and semantic serving. The semantic route uses explicit policy IDs and supported order intents before vector search. The support report includes nine targeted regression cases and eight out-of-scope questions. The human evaluation covers eight answers and is summarised below.
+**Support.** The support evaluation now scores final answers separately for offline and semantic serving. The semantic route checks the top dense cosine similarity before any policy answer, including explicit policy IDs and recognised intents. The support report includes nine targeted regression cases and eight out-of-scope questions. The human evaluation covers eight answers and is summarised below.
 
 **Continuous integration.** The Dashboard checks workflow runs the API checks, dashboard checks, Python/Worker parity tests and a real Chromium interaction on pull requests and pushes to main. The served dashboard files are in `app/web/`.
 
@@ -116,6 +116,7 @@ The runner invokes the stages below in order, stops at the first failure and rec
 | scripts/check_raw_data.py | Generator structure matches all checks |
 | scripts/partA_clean_and_audit.py | 11,960 cleaned orders, 9,568 train and 2,392 test |
 | scripts/partB_eta.py | 62 configurations, selected Lasso |
+| scripts/calibrate_eta.py | Training-only interval calibration, 89.6% coverage on 2,392 test orders |
 | scripts/partB_cancel.py | Selected XGBoost and threshold 0.56 |
 | scripts/partB_neural.py | 4,545 parameters and reloaded-weight check |
 | scripts/partC_customer_intelligence.py | Three segments and held-out rating RMSE 1.0055 |

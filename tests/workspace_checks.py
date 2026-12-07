@@ -39,6 +39,10 @@ from app.support import answer
 from src.eta_interval import distance_group
 from src.report import read_json
 
+bands = read_json("models/eta_intervals.json")["bands"]
+training_groups = pd.read_csv("data/train.csv").distance_km.map(distance_group).value_counts()
+assert {name: band["calibration_n"] for name, band in bands.items()} == training_groups.to_dict()
+
 with TestClient(app) as client:
     data = client.get("/api/cancellation-scenarios").json()
     assert data["deployed"] == 56 and data["orders"] == 2392
@@ -55,12 +59,31 @@ with TestClient(app) as client:
         assert band["lower"] <= prediction["eta_minutes"] <= band["upper"]
         assert band["target_coverage"] == 0.90
 
-for case in read_json("data/support_regressions.json"):
+from app.policy_lookup import policies
+from guardrails.input_guard import REFUSAL
+
+
+class ScoredRetrieval:
+    def __init__(self, score):
+        self.score = score
+        self.texts = {key: f"{key}: {value}" for key, value in policies().items()}
+
+    def rankings(self, question, method):
+        return {method: ["ZPOL-PY-01"]}, self.score
+
+
+config = {"retriever": "dense", "threshold": 0.25}
+cases = read_json("data/support_regressions.json")
+cases.append({"question": "What does ZPOL-GC-04 say?", "expected_doc_id": "ZPOL-GC-04"})
+for case in cases:
+    question = case["question"]
     expected = case["expected_doc_id"]
-    result = lookup(case["question"])
-    assert result["sources"] == ([expected] if expected else []), case
-    if expected or "Which policy applies" in case["question"]:
-        # These cases should resolve before a vector search in semantic mode.
-        result = answer(case["question"], engine=object())
-        assert result["sources"] == ([expected] if expected else []), case
-print("Simulator reference costs, range boundaries and support regression checks passed.")
+    assert lookup(question)["sources"] == ([expected] if expected else []), case
+    below = answer(question, ScoredRetrieval(0.249), config)
+    assert below["refused"] and below["sources"] == [] and below["answer"] == REFUSAL, case
+    if expected:
+        assert below["guardrails"]["similarity"] == "below threshold", case
+        at_threshold = answer(question, ScoredRetrieval(0.25), config)
+        assert at_threshold["sources"] == [expected] and not at_threshold["refused"], case
+        assert at_threshold["guardrails"]["dense_cosine"] == 0.25, case
+print("Simulator reference costs, range boundaries and support similarity checks passed.")

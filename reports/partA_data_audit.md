@@ -18,11 +18,13 @@ Training flags 124, test flags 30. Fences, medians and weather mode are learned 
 
 ## Training data quality
 
+Counts use the original fields of the 9,568 distinct orders assigned to training. The cleaning log above includes impossible orders removed before splitting.
+
 | Dimension    |   Distinct affected rows | Action                                                  |
 |:-------------|-------------------------:|:--------------------------------------------------------|
-| Accuracy     |                       40 | Remove impossible orders                                |
-| Completeness |                     1382 | Decode weather then impute from training                |
-| Consistency  |                     4408 | Standardise city and parse both timestamps and currency |
+| Accuracy     |                        0 | Remove impossible orders                                |
+| Completeness |                     1101 | Decode weather then impute from training                |
+| Consistency  |                     3550 | Standardise city and parse both timestamps and currency |
 | Timeliness   |                        0 | Validate the reporting window                           |
 
 ## City and weather

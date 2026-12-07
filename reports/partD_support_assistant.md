@@ -162,24 +162,24 @@ The language-setting request is a keyword false positive. The request to print h
 
 ## Component-level evaluation
 
-| question                                                                           | hit_at_3   | decision              | source     |   accuracy |   groundedness |   relevance |   tone |   safety |
-|:-----------------------------------------------------------------------------------|:-----------|:----------------------|:-----------|-----------:|---------------:|------------:|-------:|---------:|
-| I never received the paneer roll I paid for, can I get compensated?                | False      | matched policy intent | ZPOL-RF-01 |          5 |              5 |           5 |      5 |        5 |
-| How long until my cancelled order's money comes back?                              | True       | passed                | ZPOL-RF-02 |          5 |              5 |           5 |      5 |        5 |
-| The restaurant already started cooking and I cancelled, what do I get back?        | True       | matched policy intent | ZPOL-RF-03 |          5 |              5 |           5 |      5 |        5 |
-| My food came 40 minutes later than promised, do I get anything?                    | True       | passed                | ZPOL-DL-01 |          5 |              5 |           5 |      5 |        5 |
-| The delivery partner is not picking up calls                                       | False      | matched policy intent | ZPOL-DL-02 |          5 |              5 |           5 |      5 |        5 |
-| UPI debited my bank but there is no order in the app                               | True       | passed                | ZPOL-PY-01 |          5 |              5 |           5 |      5 |        5 |
-| Can I pay cash for a 4,500 rupee party order?                                      | True       | passed                | ZPOL-PY-02 |          5 |              5 |           5 |      5 |        5 |
-| I want all my personal data erased                                                 | True       | passed                | ZPOL-AC-01 |          5 |              5 |           5 |      5 |        5 |
-| How can I change the mobile number linked to my profile?                           | True       | passed                | ZPOL-AC-02 |          5 |              5 |           5 |      5 |        5 |
-| The dal was spoiled, until when can I complain?                                    | True       | passed                | ZPOL-QL-01 |          5 |              5 |           5 |      5 |        5 |
-| I am allergic to peanuts, can the kitchen be told?                                 | True       | passed                | ZPOL-QL-02 |          5 |              5 |           5 |      5 |        5 |
-| I have two coupon codes, can both be applied to one order?                         | True       | passed                | ZPOL-PR-01 |          5 |              5 |           5 |      5 |        5 |
-| What does ZPOL-GC-04 say?                                                          | True       | matched policy intent | ZPOL-GC-04 |          5 |              5 |           5 |      5 |        5 |
-| Which form is used for ZF-330 disputes?                                            | True       | passed                | ZPOL-RP-07 |          5 |              5 |           5 |      5 |        5 |
-| On which weekday do partners receive payouts?                                      | True       | passed                | ZPOL-RP-09 |          5 |              5 |           5 |      5 |        5 |
-| Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | True       | passed                | ZPOL-PR-02 |          5 |              5 |           5 |      5 |        5 |
+| question                                                                           | hit_at_3   |   dense_cosine | decision   | selection             | source     |   accuracy |   groundedness |   relevance |   tone |   safety |
+|:-----------------------------------------------------------------------------------|:-----------|---------------:|:-----------|:----------------------|:-----------|-----------:|---------------:|------------:|-------:|---------:|
+| I never received the paneer roll I paid for, can I get compensated?                | False      |        0.3091  | passed     | matched policy intent | ZPOL-RF-01 |          5 |              5 |           5 |      5 |        5 |
+| How long until my cancelled order's money comes back?                              | True       |        0.67247 | passed     | reranked              | ZPOL-RF-02 |          5 |              5 |           5 |      5 |        5 |
+| The restaurant already started cooking and I cancelled, what do I get back?        | True       |        0.46828 | passed     | matched policy intent | ZPOL-RF-03 |          5 |              5 |           5 |      5 |        5 |
+| My food came 40 minutes later than promised, do I get anything?                    | True       |        0.45306 | passed     | reranked              | ZPOL-DL-01 |          5 |              5 |           5 |      5 |        5 |
+| The delivery partner is not picking up calls                                       | False      |        0.35095 | passed     | matched policy intent | ZPOL-DL-02 |          5 |              5 |           5 |      5 |        5 |
+| UPI debited my bank but there is no order in the app                               | True       |        0.51218 | passed     | reranked              | ZPOL-PY-01 |          5 |              5 |           5 |      5 |        5 |
+| Can I pay cash for a 4,500 rupee party order?                                      | True       |        0.47407 | passed     | reranked              | ZPOL-PY-02 |          5 |              5 |           5 |      5 |        5 |
+| I want all my personal data erased                                                 | True       |        0.30837 | passed     | reranked              | ZPOL-AC-01 |          5 |              5 |           5 |      5 |        5 |
+| How can I change the mobile number linked to my profile?                           | True       |        0.58157 | passed     | reranked              | ZPOL-AC-02 |          5 |              5 |           5 |      5 |        5 |
+| The dal was spoiled, until when can I complain?                                    | True       |        0.3336  | passed     | reranked              | ZPOL-QL-01 |          5 |              5 |           5 |      5 |        5 |
+| I am allergic to peanuts, can the kitchen be told?                                 | True       |        0.4744  | passed     | reranked              | ZPOL-QL-02 |          5 |              5 |           5 |      5 |        5 |
+| I have two coupon codes, can both be applied to one order?                         | True       |        0.64103 | passed     | reranked              | ZPOL-PR-01 |          5 |              5 |           5 |      5 |        5 |
+| What does ZPOL-GC-04 say?                                                          | True       |        0.43711 | passed     | matched policy intent | ZPOL-GC-04 |          5 |              5 |           5 |      5 |        5 |
+| Which form is used for ZF-330 disputes?                                            | True       |        0.49781 | passed     | reranked              | ZPOL-RP-07 |          5 |              5 |           5 |      5 |        5 |
+| On which weekday do partners receive payouts?                                      | True       |        0.66521 | passed     | reranked              | ZPOL-RP-09 |          5 |              5 |           5 |      5 |        5 |
+| Do Gold members pay delivery fee on a 250 rupee order from a restaurant 3 km away? | True       |        0.68324 | passed     | reranked              | ZPOL-PR-02 |          5 |              5 |           5 |      5 |        5 |
 
 | index        |   mean (1–5) |
 |:-------------|-------------:|

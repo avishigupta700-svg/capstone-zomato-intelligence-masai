@@ -120,7 +120,7 @@ sections = [
     ),
     (
         "Held-out restaurant ratings",
-        f"Panel sparsity {sparsity:.4%}; global-mean RMSE {base:.5f}, item-neighbour RMSE {rmse:.5f}. Similar positive neighbours share taste information even in the sparse panel. A user with no useful neighbours falls back to their training mean, or the global training mean for a new user. The final lists use all ratings and exclude every observed item.\n\n"
+        f"Panel sparsity {sparsity:.4%}; global-mean RMSE {base:.5f}, item-neighbour RMSE {rmse:.5f}. For each candidate, take up to 10 restaurants the user rated in training with positive cosine similarity to the candidate, highest similarity first. Ties go to the smaller restaurant ID. Similarity is computed on user-centred ratings. Add the similarity-weighted mean of the neighbours’ centred ratings to the user’s training mean. This pools taste information across the sparse panel. A user with no useful neighbours falls back to their training mean, or the global training mean for a new user. The final lists use all ratings and exclude every observed item.\n\n"
         + table(lists),
     ),
 ]

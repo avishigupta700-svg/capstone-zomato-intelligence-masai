@@ -230,7 +230,9 @@ for i, g in enumerate(gold):
         dict(
             question=g["question"],
             hit_at_3=bool(0 < rank <= 3),
+            dense_cosine=result["guardrails"].get("dense_cosine"),
             decision=result["guardrails"]["similarity"],
+            selection=result["guardrails"].get("selection", chosen) if not result["refused"] else "refused",
             source=",".join(result["sources"]),
             **{k: v["score"] for k, v in j.items()},
         )
