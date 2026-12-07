@@ -193,7 +193,18 @@ The overlap judge can reward a fluent policy quotation even when a paraphrase wo
 
 ## Human evaluation
 
-Eight actual answers and their expected policies are in experiments/answers_for_review.csv. An independent student rating is pending. Enter id,accuracy in experiments/human_accuracy.csv (one integer from 1 to 5 for each answer) and rerun this stage for mean absolute difference and within-one-point agreement.
+|   id |   accuracy |   judge_accuracy |
+|-----:|-----------:|-----------------:|
+|    1 |          5 |                5 |
+|    2 |          3 |                5 |
+|    3 |          5 |                5 |
+|    4 |          5 |                5 |
+|    5 |          5 |                5 |
+|    6 |          5 |                5 |
+|    7 |          5 |                5 |
+|    8 |          5 |                5 |
+
+Mean absolute difference 0.250. Within one point 87.5%.
 
 ## Serving modes
 

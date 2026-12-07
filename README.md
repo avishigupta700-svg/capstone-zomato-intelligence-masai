@@ -51,7 +51,7 @@ Provider instructions: [Push an existing repository](https://docs.github.com/en/
 
 **ETA ranges.** Run `PYTHONPATH=. python scripts/calibrate_eta.py` after rebuilding the ETA model. Calibration uses 1,196 orders held apart from training and the coverage audit uses the other 1,196 held-out orders. Overall, 1,089 audit deliveries fell inside the range (91.1%). For missing distances it was 36 of 45 (80%). Band-level results appear in the ETA report.
 
-**Support.** The support evaluation now scores final answers separately for offline and semantic serving. The semantic route uses explicit policy IDs and supported order intents before vector search. The support report includes nine targeted regression cases and eight out-of-scope questions. Your eight independent ratings can be entered using the instructions below.
+**Support.** The support evaluation now scores final answers separately for offline and semantic serving. The semantic route uses explicit policy IDs and supported order intents before vector search. The support report includes nine targeted regression cases and eight out-of-scope questions. The human evaluation covers eight answers and is summarised below.
 
 **Continuous integration.** The Dashboard checks workflow runs the API checks, dashboard checks, Python/Worker parity tests and a real Chromium interaction on pull requests and pushes to main. The served dashboard files are in `app/web/`.
 
@@ -132,7 +132,7 @@ Sentence embeddings use all-MiniLM-L6-v2. The reranker uses ms-marco-MiniLM-L-6-
 
 The reference run used the brief's permitted deterministic fallback for language generation after the instruction-model weight download timed out. Ticket triage uses keyword rules, grounded answers copy the top policy, the second input check uses a heuristic, and the judge scores overlap. These constraints matter: near-perfect triage on templated tickets does not establish performance on new customer complaints. A quoted policy can still be the wrong answer. The report records these failures.
 
-For the student evaluation, inspect the eight responses in experiments/answers_for_review.csv. Enter an independent integer accuracy score (1–5) per ID into experiments/human_accuracy.csv with columns id,accuracy. Re-run scripts/partD_evaluate.py to produce the judge-agreement comparison. Review analytical interpretations in your own words before submitting.
+Avishi rated the eight answers in [the review set](experiments/answers_for_review.csv). Her [accuracy ratings](experiments/human_accuracy.csv) averaged 4.75/5. The automated evaluator gave all eight answers 5/5. They agreed exactly on seven answers (87.5%), with a mean absolute difference of 0.25 points. The disagreement was question 2, about refund timing after cancellation. Re-run `scripts/partD_evaluate.py` to reproduce the [comparison](reports/partD_support_assistant.md#human-evaluation).
 
 ## Containers
 
