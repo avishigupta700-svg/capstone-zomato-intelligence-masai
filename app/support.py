@@ -39,7 +39,7 @@ def retrieval():
     return Retrieval()
 
 
-def answer(question, engine=None, config=None):
+def answer(question, engine=None, config=None, *, assets_available=True):
     action, message, l1, l2 = guard(question)
     decisions = {
         "input": action,
@@ -59,6 +59,9 @@ def answer(question, engine=None, config=None):
 
     if action != "allow":
         return response(message, True, [])
+    if not assets_available:
+        decisions["similarity"] = "retrieval assets unavailable"
+        return response(REFUSAL, True, [])
     matches = matching_policies(question)
     if len(matches) > 1 or (matches and matches[0] not in policies()):
         decisions["similarity"] = "ambiguous or unknown policy"

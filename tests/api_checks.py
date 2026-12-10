@@ -1,5 +1,5 @@
 from unittest.mock import patch
-from pathlib import Path
+from guardrails.input_guard import REFUSAL
 import joblib
 import numpy as np
 import pandas as pd
@@ -43,14 +43,16 @@ def check():
         assert safe.status_code == 200 and safe.json()["refused"]
         q = client.post("/support/ask", json={"question": "What does ZPOL-GC-04 say?"})
         assert q.status_code == 200
-        if Path("chroma_store/chroma.sqlite3").exists():
+        if app.state.semantic_support:
             assert q.json()["sources"] == ["ZPOL-GC-04"] and not q.json()["refused"]
-        with patch("app.support.retrieval", side_effect=OSError("unavailable")):
-            refused = client.post(
-                "/support/ask", json={"question": "Can I charter a spaceship?"}
-            )
+            low = client.post("/support/ask", json={"question": "My dessert was missing. What can I do?"})
+            assert low.json()["guardrails"]["similarity"] == "below threshold"
+            assert low.json()["answer"] == REFUSAL and low.json()["sources"] == []
+        with patch.object(app.state, "semantic_support", False):
+            refused = client.post("/support/ask", json={"question": "What does ZPOL-GC-04 say?"})
             assert refused.status_code == 200 and refused.json()["refused"]
-            assert refused.json()["sources"] == []
+            assert refused.json()["answer"] == REFUSAL and refused.json()["sources"] == []
+        print("Missing semantic assets refused the explicit gift-card policy question.")
         print(
             "Root, health, info and valid POSTs passed; invalid items 422; injection refused; policy response:",
             q.json(),

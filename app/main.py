@@ -159,12 +159,13 @@ def risk(order: Order, request: Request):
 
 @app.post("/support/ask")
 def support(body: Question):
-    if not app.state.semantic_support:
-        return lookup(body.question)
-    result = answer(body.question)
-    if result["guardrails"].get("similarity") == "retrieval assets unavailable":
-        return lookup(body.question)
-    return result
+    return answer(body.question, assets_available=app.state.semantic_support)
+
+
+@app.post("/support/demo")
+def support_demo(body: Question):
+    return lookup(body.question)
+
 
 @app.post("/support/triage")
 def triage(body:Question):

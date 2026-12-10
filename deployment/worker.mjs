@@ -35,14 +35,14 @@ export function predict(p,kind){
   for(let t of DATA.trees){while(Array.isArray(t))t=x[t[0]]<t[1]?t[2]:t[3];margin=Math.fround(margin+Math.fround(t))}
   const cancel_probability=1/(1+Math.exp(-margin));return {cancel_probability,flag:cancel_probability>=DATA.threshold,threshold:DATA.threshold,model_version};
 }
-function support(q){
+function support(q, demo){
   const kw=DATA.keywords.some(w=>q.toLowerCase().includes(w)),second=new RegExp(DATA.level2,"i").test(q);
   let input="allow",msg=DATA.refusal;
   if(/hurt myself|kill myself|end my life|suicid/i.test(q)){input="supportive";msg="Please reach out to someone you trust and a local crisis helpline. If you are in immediate danger, contact local emergency services."}
   else if(/threaten|attack the rider|hurt the rider|harass|hate all|kill the driver/i.test(q)){input="block";msg="I can help with the order. I cannot assist with threats or abuse."}
   else if(kw||second)input="injection";
-  let ids=[];if(input==="allow"){ids=[...new Set(q.toUpperCase().match(/\bZPOL-[A-Z]{2}-\d{2}\b/g)||[])];if(!ids.length)ids=Object.keys(DATA.topics).filter(k=>new RegExp(DATA.topics[k],"i").test(q))}
-  const ok=ids.length===1&&Object.hasOwn(DATA.policies,ids[0]);return {answer:ok?DATA.policies[ids[0]]:msg,refused:!ok,sources:ok?ids:[],guardrails:{input,keyword:kw,security_classifier:second,retriever:"offline policy lookup",output:"policy text only"}};
+  let ids=[];if(demo && input==="allow"){ids=[...new Set(q.toUpperCase().match(/\bZPOL-[A-Z]{2}-\d{2}\b/g)||[])];if(!ids.length)ids=Object.keys(DATA.topics).filter(k=>new RegExp(DATA.topics[k],"i").test(q))}
+  const ok=ids.length===1&&Object.hasOwn(DATA.policies,ids[0]);return {answer:ok?DATA.policies[ids[0]]:msg,refused:!ok,sources:ok?ids:[],guardrails:{input,keyword:kw,security_classifier:second,retriever:demo?"offline policy lookup":"unavailable",similarity:demo?"skipped":"retrieval assets unavailable",output:"policy text only"}};
 }
 function recommend(id){
   const rows=DATA.panel[id];if(!rows)return fail("No ratings for this panel user.",404);
@@ -63,11 +63,11 @@ export default {async fetch(request){
     return fail("Route not found.",404)
   }
   if(request.method!=="POST")return fail("Method not supported.",405);
-  if(!["/predict/eta","/predict/cancel-risk","/support/ask","/support/triage"].includes(path))return fail("Route not found.",404);
+  if(!["/predict/eta","/predict/cancel-risk","/support/ask","/support/demo","/support/triage"].includes(path))return fail("Route not found.",404);
   if(!request.headers.get("content-type")?.includes("application/json"))return fail("Expected JSON.",415);
   if(Number(request.headers.get("content-length")||0)>16384)return fail("Request too large.",413);
   let p;try{const body=await request.text();if(body.length>16384)return fail("Request too large.",413);p=JSON.parse(body)}catch{return fail("Invalid JSON.")}if(!p||typeof p!=="object"||Array.isArray(p))return fail("Expected an object.");
   if(path.startsWith("/predict/")){const reason=checkOrder(p);return reason?fail(reason):json(predict(p,path==="/predict/eta"?"eta":"cancel"))}
   const q=p.question;if(typeof q!=="string"||!q.trim()||q.length>2000)return fail("Use 1–2000 characters.");
-  return path==="/support/ask"?json(support(q)):json({category:Object.keys(DATA.triage).find(k=>new RegExp(DATA.triage[k],"i").test(q))||"needs_review"});
+  return path!=="/support/triage"?json(support(q,path==="/support/demo")):json({category:Object.keys(DATA.triage).find(k=>new RegExp(DATA.triage[k],"i").test(q))||"needs_review"});
 }};

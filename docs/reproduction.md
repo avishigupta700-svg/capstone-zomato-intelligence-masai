@@ -34,6 +34,7 @@ exit 0
 
 ```text
 $ PYTHONPATH=. python scripts/partA_clean_and_audit.py
+Maximum absolute NumPy–pandas differences: late percentage 3.55e-15, mean ETA 2.84e-14
 11960 clean orders; train 9568, test 2392; join and NumPy assertions passed
 exit 0
 ```
@@ -43,6 +44,14 @@ exit 0
 ```text
 $ PYTHONPATH=. python scripts/partB_eta.py
 62 configurations; selected Lasso; test RMSE 5.576 vs 14.750
+exit 0
+```
+
+## scripts/calibrate_eta.py
+
+```text
+$ PYTHONPATH=. python scripts/calibrate_eta.py
+Overall coverage was 2,143 of 2,392 test orders (89.6%).
 exit 0
 ```
 
@@ -99,6 +108,6 @@ exit 0
 
 ```text
 $ PYTHONPATH=. python scripts/partE_verify.py
-API parity and 422 passed; release gates passed and negative control exited 1; Uvicorn healthy; 200 requests, p95 20.254 ms
+API parity and 422 passed; release gates passed and negative control exited 1; Uvicorn healthy; 200 requests, p95 22.357 ms
 exit 0
 ```

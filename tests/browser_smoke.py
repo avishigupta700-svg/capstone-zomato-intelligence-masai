@@ -26,10 +26,16 @@ with sync_playwright() as toolkit:
     question.fill("My dessert was missing from the bag. How do I report it?")
     with page.expect_response(lambda r: r.url.endswith("/support/ask"), timeout=45000) as reply:
         send.click()
+    if reply.value.json()["refused"]:
+        assert reply.value.json()["guardrails"]["similarity"] == "retrieval assets unavailable"
+        expect(page.get_by_text("Escalated to support", exact=True)).to_be_visible()
+        page.get_by_label("Request type").select_option("demo")
+        question.fill("My dessert was missing from the bag. How do I report it?")
+        send.click()
     expect(page.get_by_text("Source · ZPOL-RF-01")).to_be_visible(timeout=45000)
-    semantic = "dense_cosine" in reply.value.json()["guardrails"]
-    question.fill("My dessert was missing. What can I do?" if semantic else "Can you insure a bicycle against theft?")
+    page.get_by_label("Request type").select_option("ask")
+    question.fill("My dessert was missing. What can I do?")
     send.click()
-    expect(page.get_by_text("Escalated to support", exact=True)).to_be_visible(timeout=45000)
+    expect(page.locator(".chat").first.get_by_text("Escalated to support", exact=True)).to_be_visible(timeout=45000)
     browser.close()
 print("Browser ETA, missing distance, threshold controls, policy citation and refusal passed.")
