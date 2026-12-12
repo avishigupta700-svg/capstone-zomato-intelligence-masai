@@ -289,7 +289,10 @@ else:
         )
     )
 sections.append(("Serving modes", evaluate_modes(engine, config) +
-                 "\n\nScored by exact policy citation or correct refusal. The targeted paraphrases are regression cases."))
+                 "\n\nScored by exact policy citation or correct refusal. The targeted paraphrases are regression cases. The original cosine sweep measures the first guard alone. "
+                 "At 0.25 the assistant previously refused five of eight unsupported requests. Questions about delivery coverage, cryptocurrency and hospital staff discounts matched unrelated policies. "
+                 "For scores below 0.50 that pass the first guard, the selected policy must also match the detected topic. "
+                 "The initial 0.35 rule refused 2 of 5 new unsupported questions. These examples became regression cases when the cutoff and membership pricing check were refined. Independent checks use data/support_validation.json."))
 write_report(
     "reports/partD_support_assistant.md", "Support assistant evaluation", sections
 )

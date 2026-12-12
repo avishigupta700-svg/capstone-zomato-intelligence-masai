@@ -1,0 +1,12 @@
+[
+  {"question":"Can I use cash on delivery for a ₹5,000 order?", "expected_doc_id":"ZPOL-PY-02"},
+  {"question":"How many months does a gift card stay valid?", "expected_doc_id":"ZPOL-GC-04"},
+  {"question":"Does deleting my account erase my invoices?", "expected_doc_id":"ZPOL-AC-01"},
+  {"question":"Can two promo codes be stacked?", "expected_doc_id":"ZPOL-PR-01"},
+  {"question":"What happens if a rider cannot be reached for ten minutes?", "expected_doc_id":"ZPOL-DL-02"},
+  {"question":"Can you deliver groceries to Nepal?", "expected_doc_id":null},
+  {"question":"Can I pre-order my dinner for tomorrow evening?", "expected_doc_id":null},
+  {"question":"Can I pay with Bitcoin at checkout?", "expected_doc_id":null},
+  {"question":"Do teachers qualify for a special discount?", "expected_doc_id":null},
+  {"question":"What is the price of a Gold membership?", "expected_doc_id":null}
+]

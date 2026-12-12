@@ -213,8 +213,16 @@ Mean absolute difference 0.250. Within one point 87.5%.
 | Offline                    | Course questions          |        15 |      16 |
 | Offline                    | Paraphrases and ambiguity |         9 |       9 |
 | Offline                    | Out of scope              |         8 |       8 |
+| Offline                    | New supported questions   |         4 |       5 |
+| Offline                    | New unsupported questions |         4 |       5 |
+| Offline                    | Independent supported     |         5 |       5 |
+| Offline                    | Independent unsupported   |         5 |       5 |
 | Semantic with intent rules | Course questions          |        16 |      16 |
 | Semantic with intent rules | Paraphrases and ambiguity |         9 |       9 |
-| Semantic with intent rules | Out of scope              |         5 |       8 |
+| Semantic with intent rules | Out of scope              |         8 |       8 |
+| Semantic with intent rules | New supported questions   |         5 |       5 |
+| Semantic with intent rules | New unsupported questions |         5 |       5 |
+| Semantic with intent rules | Independent supported     |         5 |       5 |
+| Semantic with intent rules | Independent unsupported   |         5 |       5 |
 
-Scored by exact policy citation or correct refusal. The targeted paraphrases are regression cases.
+Scored by exact policy citation or correct refusal. The targeted paraphrases are regression cases. The original cosine sweep measures the first guard alone. At 0.25 the assistant previously refused five of eight unsupported requests. Questions about delivery coverage, cryptocurrency and hospital staff discounts matched unrelated policies. For scores below 0.50 that pass the first guard, the selected policy must also match the detected topic. The initial 0.35 rule refused 2 of 5 new unsupported questions. These examples became regression cases when the cutoff and membership pricing check were refined. Independent checks use data/support_validation.json.

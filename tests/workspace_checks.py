@@ -87,3 +87,8 @@ for case in cases:
         assert at_threshold["sources"] == [expected] and not at_threshold["refused"], case
         assert at_threshold["guardrails"]["dense_cosine"] == 0.25, case
 print("Simulator reference costs, range boundaries and support similarity checks passed.")
+
+for score in (0.25, 0.34):
+    weak = answer("Does checkout accept cryptocurrency?", ScoredRetrieval(score), config)
+    assert weak["refused"] and not weak["sources"] and weak["answer"] == REFUSAL
+    assert weak["guardrails"]["selection"] == "weak match without topic confirmation"

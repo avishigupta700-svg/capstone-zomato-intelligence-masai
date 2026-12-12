@@ -4,6 +4,16 @@ Maintained by Avishi.
 
 A reproducible, CPU-based capstone on fictional food-delivery data. At checkout the API estimates delivery time and flags orders for proactive confirmation. The support endpoint retrieves fictional policies, cites its source and applies input, similarity and output checks. All model training and evaluation use the included generator supplied by the course.
 
+## Three-minute grader walkthrough
+
+After the full setup and index build below, start FastAPI and open `http://127.0.0.1:8000/dashboard`.
+
+1. **Delivery ETA** — Select **Run prediction** with the sample order. Expect **67.8 minutes**. Clear **Distance (km)** and run it again to see how missing distance widens the estimate.
+2. **Cancellation risk** — In the cost simulator, select **50%**. Compare the simulated cost of **₹5,487** per 1,000 orders with **₹5,023** at the deployed **56%** threshold. The lower threshold catches 10 more cancellations across 2,392 test orders and creates 154 additional false alarms.
+3. **Support assistant** — Choose **Ask about policy** and send “What does ZPOL-GC-04 say?” Check the 12-month validity and source ID. Then ask “Does checkout accept cryptocurrency?” Expect a refusal with no sources. Expand **API response** to see the similarity score and policy selection decision.
+
+If the first support request reports unavailable retrieval assets, run `PYTHONPATH=. python scripts/partD_build_index.py` in the full environment and restart FastAPI.
+
 ## Reproduce the assessment from GitHub
 
 Clone the submitted branch and enter the repository root.

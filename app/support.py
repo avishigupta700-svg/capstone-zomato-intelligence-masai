@@ -97,6 +97,13 @@ def answer(question, engine=None, config=None, *, assets_available=True):
     if matches and (matches[0] in priority or matches[0] in question.upper()):
         doc = matches[0]
         decisions["selection"] = "matched policy intent"
+    # Weak semantic matches need independent topic evidence for the selected policy.
+    if score < 0.50 and doc not in matches:
+        decisions["selection"] = "weak match without topic confirmation"
+        return response(REFUSAL, True, [])
+    if doc == "ZPOL-PR-02" and re.search(r"membership (?:fee|price|cost)|(?:price|cost) of .*membership|how much .*gold (?:cost|membership)", question, re.I):
+        decisions["selection"] = "membership pricing outside policy"
+        return response(REFUSAL, True, [])
     prompt = (
         Path("prompts/rag_answer.txt")
         .read_text()

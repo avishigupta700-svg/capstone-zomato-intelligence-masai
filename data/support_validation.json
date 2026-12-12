@@ -1,0 +1,12 @@
+[
+  {"question":"Can I combine a promo code and a second promo code?", "expected_doc_id":"ZPOL-PR-01"},
+  {"question":"What proof does the rider leave for contactless delivery?", "expected_doc_id":"ZPOL-SF-01"},
+  {"question":"Can a gift card be exchanged for cash?", "expected_doc_id":"ZPOL-GC-04"},
+  {"question":"How can I change my registered phone number?", "expected_doc_id":"ZPOL-AC-02"},
+  {"question":"What is the time limit for reporting food quality issues?", "expected_doc_id":"ZPOL-QL-01"},
+  {"question":"Can I tip my courier through the app?", "expected_doc_id":null},
+  {"question":"Can I get an invoice showing my company GST number?", "expected_doc_id":null},
+  {"question":"Can I split payment across two debit cards?", "expected_doc_id":null},
+  {"question":"Can I reserve a table at a restaurant?", "expected_doc_id":null},
+  {"question":"Can I order from two restaurants in a single basket?", "expected_doc_id":null}
+]
