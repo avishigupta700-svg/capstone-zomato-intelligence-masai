@@ -202,3 +202,16 @@ The image serves the checked-in predictive models. Build the index inside the co
 
 All scripts use seed 42 for stochastic analysis. The course generator retains seed 2026 and its prescribed internal seeds. Reported costs, fairness comparisons and policy text describe this fictional dataset.
 
+
+## Check the submission
+
+From a full clone of main, run `python scripts/check_submission.py` with Python 3.11.
+This offline check reads the working files and local Git history. It checks required
+artifacts, model sizes, generator counts, split membership, imputation, experiment
+hashes, human ratings and recorded verification results. It exits 1 on failure.
+
+For December 1–20, 2026 it counts distinct non-merge subjects of at least five
+words and requires 12 across at least eight author dates. Short subjects produce
+warnings and are excluded. Review those warnings manually even on a passing run.
+The checker cannot judge commit substance, replace a fresh reproduction run or
+certify every rubric item.
